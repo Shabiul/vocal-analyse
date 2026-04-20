@@ -24,6 +24,35 @@ The system follows a **Two-Tier Inference Pipeline** architecture designed for l
 
 ---
 
+## **Workflow Diagram**
+
+```mermaid
+graph TD
+    A[Microphone Input] --> B[Audio Sliding Window Buffer]
+    
+    subgraph "Tier 1: Acoustic Analysis (~1s)"
+        B --> C[Wav2Vec2 Models]
+        C --> D1[Categorical Emotion]
+        C --> D2[VAD Dimensionality]
+    end
+    
+    subgraph "Tier 2: Speech Understanding (~5s)"
+        B --> E[NVIDIA Canary ASR]
+        E --> F[Live Text Transcript]
+    end
+    
+    D1 & D2 & F --> G{Multimodal Fusion}
+    G --> H[Final Emotion Prediction]
+    
+    F --> I[LLM Reasoning - Qwen-2.5B]
+    I --> J1[Session Summary]
+    I --> J2[Interactive Q&A]
+    
+    H & F & J1 & J2 --> K[Terminal Dashboard]
+```
+
+---
+
 ## **File Structure**
 
 ```bash
